@@ -71,15 +71,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs .wrap{display:flex;align-items:center;gap:2px;overflow-x:auto}
 .tab{flex:none;min-height:50px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
-#sync{margin-left:auto;padding-left:14px;font-size:13px;color:var(--mut);white-space:nowrap}
-#sync.bad{color:var(--warn);font-weight:600}
 </style>
 <nav class="tabs"><div class="wrap" role="tablist">
   <button class="tab" role="tab" data-act="tab" data-id="settimana" aria-selected="true">Menù</button>
   <button class="tab" role="tab" data-act="tab" data-id="spesa" aria-selected="false">Spesa</button>
   <button class="tab" role="tab" data-act="tab" data-id="ricette" aria-selected="false">Ricette</button>
   <button class="tab" role="tab" data-act="tab" data-id="piano" aria-selected="false">Il piano</button>
-  <span id="sync" aria-live="polite"></span>
 </div></nav>
 
 <style>
@@ -542,7 +539,7 @@ function ensureWeek(start){if(ST.weeks[start])return;const w=newWeek(start);gene
 function lsGet(k){try{return JSON.parse(localStorage.getItem('pianoAlimentare:'+k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem('pianoAlimentare:'+k,JSON.stringify(v))}catch(e){}}
 function cache(){lsSet('v1',{weeks:ST.weeks,set:ST.set,rawc:RAWC})}
-function status(t,bad){const s=$('#sync');if(!s)return;s.textContent=t;s.classList.toggle('bad',!!bad)}
+function status(t,bad){if(bad)toast(t)}
 const ci=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
 function cleanShop(sh){const o={span:sh&&sh.span===2?2:1,checked:{},extra:[]};if(!sh||typeof sh!=='object')return o;
   if(sh.checked&&typeof sh.checked==='object')for(const k in sh.checked)if(sh.checked[k]===true)o.checked[String(k).slice(0,120)]=true;

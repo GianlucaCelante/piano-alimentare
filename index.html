@@ -32,6 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .phs{margin:18px 0 26px}.phh{display:flex;align-items:center;justify-content:space-between;gap:12px}.phh h3{margin:0}
 .phg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}.phg:empty{display:none}
 .phg button{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:var(--card);cursor:pointer}
+.phg .pd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;font-size:12px;font-weight:600;line-height:1.25;word-break:break-word;text-align:center}.phg .pd b{font-size:20px;color:var(--red,#c8372d);letter-spacing:.04em}
 .phg img{width:100%;height:100%;object-fit:cover;display:block}
 .phv img{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#f4f4f4;display:block;margin:8px 0 12px}
 </style>
@@ -236,8 +237,8 @@ textarea{resize:vertical;line-height:1.45}
 <section id="v-piano" hidden><div class="wrap">
   <div class="pintro"><h2>Il piano in breve</h2>
   <p class="note">Dal piano alimentare della nutrizionista: 1670 kcal al giorno, circa 52% da carboidrati, 29% da grassi e 15% da proteine, 30 g di fibra. Il menù usa esattamente queste porzioni e queste frequenze.</p></div>
-  <div class="phs"><div class="phh"><h3>Le mie foto</h3><label class="btn" for="phin">Aggiungi foto</label><input id="phin" type="file" accept="image/*" multiple hidden></div>
-  <div id="phg" class="phg"></div><p class="note" id="phn">Carica le pagine del piano o altre foto da avere sempre sotto mano. Restano solo su questo dispositivo.</p></div>
+  <div class="phs"><div class="phh"><h3>I miei documenti</h3><label class="btn" for="phin">Aggiungi</label><input id="phin" type="file" accept="application/pdf,image/*" multiple hidden></div>
+  <div id="phg" class="phg"></div><p class="note" id="phn">Carica i PDF del piano, del layout e delle ricette, o delle foto, da avere sempre sotto mano. Restano solo su questo dispositivo.</p></div>
   <div class="pgrid">
     <div>
       <h3>Colazione</h3>
@@ -632,10 +633,10 @@ const phdb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('pianoAlimentareFoto
 const phtx=async(mode,fn)=>{const db=await phdb();return new Promise((ok,ko)=>{const t=db.transaction('f',mode),st=t.objectStore('f'),rq=fn(st);t.oncomplete=()=>ok(rq&&rq.result);t.onerror=()=>ko(t.error)})};
 const phShrink=f=>new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ko(new Error('x')),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('x'))};im.src=u});
 async function renderPhotos(){const g=$('#phg');if(!g)return;try{const all=(await phtx('readonly',st=>st.getAll()))||[];all.sort((a,b)=>a.t-b.t);PH.urls.forEach(u=>URL.revokeObjectURL(u));PH.urls=all.map(a=>URL.createObjectURL(a.b));PH.ids=all.map(a=>a.id);
-  g.innerHTML=all.map((a,i)=>`<button data-act="phv" data-id="${i}" aria-label="Apri foto ${i+1}"><img src="${PH.urls[i]}" alt="Foto ${i+1}" loading="lazy"></button>`).join('')}catch(e){g.innerHTML='';$('#phn').textContent='Le foto non si possono salvare su questo browser.'}}
-async function addPhotos(files){let n=0;for(const f of files){if(!/^image\//.test(f.type))continue;try{const b=await phShrink(f);await phtx('readwrite',st=>st.put({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()+n,b}));n++}catch(e){}}await renderPhotos();toast(n?(n===1?'Foto aggiunta':n+' foto aggiunte'):'Nessuna foto valida')}
-function openPhoto(i){if(!PH.urls[i])return;sheet(`<div class="phv"><img src="${PH.urls[i]}" alt="Foto ${i+1}"><div class="menu"><button data-act="phd" data-id="${i}">Elimina foto</button></div></div>`)}
-async function delPhoto(i){const id=PH.ids[i];if(!id)return;await phtx('readwrite',st=>st.delete(id));closeSheet();await renderPhotos();toast('Foto eliminata')}
+  PH.all=all;g.innerHTML=all.map((a,i)=>a.pdf?`<button class="pd" data-act="phv" data-id="${i}" aria-label="Apri ${esc(a.name||'PDF')}"><b>PDF</b><span>${esc((a.name||'Documento').replace(/\.pdf$/i,''))}</span></button>`:`<button data-act="phv" data-id="${i}" aria-label="Apri foto ${i+1}"><img src="${PH.urls[i]}" alt="Foto ${i+1}" loading="lazy"></button>`).join('')}catch(e){g.innerHTML='';$('#phn').textContent='Le foto non si possono salvare su questo browser.'}}
+async function addPhotos(files){let n=0;for(const f of files){const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);if(!pdf&&!/^image\//.test(f.type))continue;try{const b=pdf?f.slice(0,f.size,'application/pdf'):await phShrink(f);await phtx('readwrite',st=>st.put({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now()+n,b,pdf,name:f.name}));n++}catch(e){}}await renderPhotos();toast(n?(n===1?'File aggiunto':n+' file aggiunti'):'Nessun PDF o foto valido')}
+function openPhoto(i){if(!PH.urls[i])return;const a=PH.all[i];sheet(a.pdf?`<div class="phv"><h2>${esc((a.name||'Documento').replace(/\.pdf$/i,''))}</h2><div class="menu"><a class="btn" href="${PH.urls[i]}" target="_blank" rel="noopener" style="justify-content:center">Apri il PDF</a><button data-act="phd" data-id="${i}">Elimina</button></div></div>`:`<div class="phv"><img src="${PH.urls[i]}" alt="Foto ${i+1}"><div class="menu"><button data-act="phd" data-id="${i}">Elimina foto</button></div></div>`)}
+async function delPhoto(i){const id=PH.ids[i];if(!id)return;await phtx('readwrite',st=>st.delete(id));closeSheet();await renderPhotos();toast('Eliminato')}
 function closeSheet(){$('#sheet').hidden=true;document.body.style.overflow=''}
 let tT=null;
 function toast(msg,und){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${und&&S.undo.length?'<button data-act="undo">Annulla</button>':''}`;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},und?6000:2800)}

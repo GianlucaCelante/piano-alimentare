@@ -67,16 +67,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 </div></header>
 
 <style>
-.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs .wrap{display:flex;align-items:center;gap:2px;overflow-x:auto}
-.tab{flex:none;min-height:50px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font-weight:600;cursor:pointer;white-space:nowrap}
-.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0}
+.tab{min-height:64px;padding:8px 2px 6px;border:0;background:none;color:var(--mut);font-weight:600;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.tab svg{width:24px;height:24px;display:block}
+.tab[aria-selected=true]{color:var(--acc)}
+.tab[aria-selected=true]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
 </style>
 <nav class="tabs"><div class="wrap" role="tablist">
-  <button class="tab" role="tab" data-act="tab" data-id="settimana" aria-selected="true">Menù</button>
-  <button class="tab" role="tab" data-act="tab" data-id="spesa" aria-selected="false">Spesa</button>
-  <button class="tab" role="tab" data-act="tab" data-id="ricette" aria-selected="false">Ricette</button>
-  <button class="tab" role="tab" data-act="tab" data-id="piano" aria-selected="false">Il piano</button>
+  <button class="tab" role="tab" data-act="tab" data-id="settimana" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Menù</span></button>
+  <button class="tab" role="tab" data-act="tab" data-id="spesa" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 10.5h9.6L19.5 8H6.3"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span>Spesa</span></button>
+  <button class="tab" role="tab" data-act="tab" data-id="ricette" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg><span>Ricette</span></button>
+  <button class="tab" role="tab" data-act="tab" data-id="piano" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg><span>Il piano</span></button>
 </div></nav>
 
 <style>
@@ -180,7 +183,7 @@ body.dragon{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .q b{display:block;font-weight:700}
 .q small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
 .xr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
-.addx{display:flex;gap:8px;max-width:520px;padding:18px 0 56px}
+.addx{display:flex;gap:8px;max-width:520px;padding:18px 0 24px}.addx input{flex:1;min-width:0}.addx .btn{flex:none}
 .ordl{list-style:none;padding:0;margin:10px 0 0;counter-reset:o}
 .ordl li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 0;counter-increment:o;font-weight:600}
 .ordl li::before{content:counter(o);font-family:Fraunces,Georgia,serif;font-size:20px;color:var(--mut)}
@@ -335,7 +338,7 @@ textarea{resize:vertical;line-height:1.45}
 .plist .gh i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .plist button{display:block;width:100%;text-align:left;min-height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:6px;cursor:pointer;font-weight:600}
 .plist button small{display:block;color:var(--mut);font-size:13px;font-weight:500}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;border-radius:26px;padding:8px 8px 8px 18px;min-height:52px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);font-weight:600;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:#fff;border-radius:26px;padding:8px 8px 8px 18px;min-height:52px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);font-weight:600;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.25)}
 .toast[hidden]{display:none}
 .toast button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--acc);color:var(--onacc);font-weight:700;cursor:pointer;flex:none}
 </style>
@@ -740,7 +743,7 @@ function renderAll(){renderHead();
   for(const id of TABS){const v=$('#v-'+id);if(v)v.hidden=id!==S.tab;const b=document.querySelector(`.tab[data-id="${id}"]`);if(b)b.setAttribute('aria-selected',String(id===S.tab))}
   if(S.tab==='settimana')renderWeek();else if(S.tab==='spesa')renderShop();else if(S.tab==='ricette')renderRecipes();
   if(!$('#sheet').hidden&&$('#plist'))renderPick()}
-function setTab(id){if(!TABS.includes(id))return;const changed=id!==S.tab;S.tab=id;renderAll();if(changed){const n=$('.tabs');if(window.scrollY>n.offsetTop)window.scrollTo(0,n.offsetTop)}}
+function setTab(id){if(!TABS.includes(id))return;const changed=id!==S.tab;S.tab=id;renderAll();if(changed)window.scrollTo(0,0)}
 
 /* ---------- trascinamento (dito o mouse) ---------- */
 let drag=null;

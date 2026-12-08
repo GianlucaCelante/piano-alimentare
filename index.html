@@ -87,7 +87,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .today{margin:18px 0 0;border:2px solid var(--ink);border-radius:20px;padding:14px 14px 4px;background:#fff;scroll-margin-top:64px}
 .today h2{font-size:clamp(26px,5vw,38px);padding:0 4px 8px}
 .today h2 span{color:var(--acc)}
-.row{display:grid;grid-template-columns:28px minmax(0,1fr) 44px;gap:6px;padding:9px 6px 10px 0;border-top:1px solid var(--line);align-items:start}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:9px 6px 10px 0;border-top:1px solid var(--line);align-items:start}
 .row.dover{background:color-mix(in srgb,var(--acc) 9%,#fff);box-shadow:inset 0 0 0 2px var(--acc);border-radius:10px}
 .row.dsrc{opacity:.4}
 .tr{padding:12px 4px 13px 0}
@@ -622,10 +622,10 @@ function mealRow(w,k,big){const m=w.meals[k];const L=k[1]==='p'?'Pranzo':'Cena';
   const x=dish(m.d);
   if(!x)return`<div class="${cls}" data-drop="${k}">${hd}<button class="mc" data-act="pick" data-key="${k}"><span class="lab">${L}</span><span class="dn">Scegli un piatto</span></button><button class="ab" data-act="roll" data-key="${k}" aria-label="Proponi un piatto" title="Proponi un piatto">${IC.roll}</button></div>`;
   const c=mcat(m);
-  return`<div class="${cls}" data-drop="${k}">${hd}<button class="mc" data-act="open" data-key="${k}"><span class="lab">${L}<span class="tg" style="--c:${cv(c)}"><i></i>${c?CATS[c][0]:''}</span>${m.lock?`<span class="tg">${IC.lock}fisso</span>`:''}</span><span class="dn">${esc(dname(x,m))}</span>${cmpHtml(x,m)}</button><button class="ab" data-act="roll" data-key="${k}" aria-label="Altra proposta per ${L.toLowerCase()} di ${GIORNI[+k[0]]}" title="Altra proposta">${IC.roll}</button></div>`}
+  return`<div class="${cls}" data-drop="${k}">${hd}<button class="mc" data-act="open" data-key="${k}"><span class="lab">${L}<span class="tg" style="--c:${cv(c)}"><i></i>${c?CATS[c][0]:''}</span>${m.lock?`<span class="tg">${IC.lock}fisso</span>`:''}</span><span class="dn">${esc(dname(x,m))}</span>${cmpHtml(x,m)}</button></div>`}
 function colRows(w,d){const[y,c,s]=w.col[d];return[Y[y],CC[c],SW[s]].map(i=>spl(i[0],i[1],'g'))}
 function colTxt(w,d){const[y,c,s]=w.col[d];return[Y[y],CC[c],SW[s]].map(i=>itemTxt(i[0],i[1],'g')).join(' · ')}
-const colRow=(w,d,big)=>`<div class="row${big?' tr':''}"><span></span><button class="mc" data-act="colopen" data-day="${d}"><span class="lab">Colazione</span>${l2(colRows(w,d))}</button><button class="ab" data-act="rollcol" data-day="${d}" aria-label="Altra colazione per ${GIORNI[d]}" title="Altra colazione">${IC.roll}</button></div>`;
+const colRow=(w,d,big)=>`<div class="row${big?' tr':''}"><span></span><button class="mc" data-act="colopen" data-day="${d}"><span class="lab">Colazione</span>${l2(colRows(w,d))}</button></div>`;
 const snackRow=(lab,fr)=>`<div class="row tr"><span></span><div class="mc"><span class="lab">${lab}</span>${l2([[...spl('Frutta fresca',150,'g'),'per esempio '+fr]])}</div><span></span></div>`;
 function issues(w){const t=tally(w);const out=[];const nm={legumi:'legumi',pesce:'pesce',uova:'uova',formaggio:'formaggio',veg:'alternative vegetali'};const tgt={legumi:[5,99],pesce:[3,3],uova:[2,2],formaggio:[2,2],veg:[0,2]};
   const part=t.mensa>0;

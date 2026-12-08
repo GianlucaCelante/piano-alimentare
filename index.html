@@ -94,7 +94,13 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .tr .dn{font-size:20px;line-height:1.25}
 .tr .sub{font-size:15px;color:#4a443d}
 .tr .dn.sm{font-size:17px;font-weight:600}
-.cmp{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;font-size:14px;line-height:1.4;margin-top:3px}
+.cmp{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;font-size:14px;line-height:1.35;margin-top:6px}
+.cmp{width:100%;box-sizing:border-box}
+.cmp.l2{grid-template-columns:minmax(0,1fr) auto}
+.tr .cmp{font-size:15px}
+.cn{color:var(--ink);font-weight:500}.cn small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
+.cq b{display:block;color:var(--ink);font-weight:600}.cq small{display:block;font-size:12.5px}
+.cq{color:var(--mut);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cmp em{font-style:normal;font-weight:600;color:var(--mut);font-size:13px;padding-top:1px}
 .tr .cmp{font-size:15px}
 .dc:not(.open) .cmp{display:none!important}
@@ -589,6 +595,15 @@ function renderHead(){const rel=S.week===THIS?'questa settimana':S.week===addDay
   $('#wlab').innerHTML=esc(weekLabel(S.week))+(rel?`<small>${rel}</small>`:'');$('#bgen').disabled=!cur()}
 const CHEV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 // i componenti del pasto, con il loro ruolo nel piano
+function spl(n,q,u){if(!(q>0))return[n,u||'q.b.'];if(u==='pz')return[cap(n),String(q)];const r=PZ.find(p=>p[0].test(n));if(!r)return[n,fq(q,u)];const pc=pieces(n,q,u);return r[5]?[cap(pc),fq(q,u)]:[n,pc?pc+'|'+fq(q,u):fq(q,u)]}
+function compsX(x,m){const ci=cbk(x,m),cb=CARBS[ci],out=[];const half=isHalf(x,m)||x.c==='semola40';
+  const cn=m&&m.cb&&ci===m.cb?cb[0]:(x.cl||cb[0]);const[n1,q1]=spl(cn,isHalf(x,m)?40:cb[1],'g');
+  out.push(['Primo',n1,q1,half?'mezza porzione':'']);
+  if(x.k){const[n,q]=spl(x.ing[0][0],x.ing[0][1],x.ing[0][3]);out.push(['Secondo',n,q,x.c==='semola40'?'vale come secondo':''])}
+  else if(m){const sd=sideOf(m,mcat(m));if(sd){const[n,q]=spl(sd.i[0],sd.i[1],sd.i[3]);out.push(['Secondo',n,q,sd.l])}}
+  else out.push(['Secondo','a scelta tra '+x.open.map(c=>CATS[c][0].toLowerCase()).join(', '),'',''])
+  x.ing.filter((i,ix)=>!(x.k&&ix===0)&&i[2]==='V'&&i[1]>0).forEach((i,j)=>{const[n,q]=spl(i[0],i[1],i[3]);out.push([j?'':'Verdura',n,q,''])});
+  return out}
 function comps(x,m){const cb=CARBS[cbk(x,m)];const out=[];
   out.push([['pane','patate'].includes(cb[3])?'Carboidrato':'Primo',`${isHalf(x,m)?itemTxt(m.cb&&cbk(x,m)===m.cb?CARBS[m.cb][0]:(x.cl||CARBS[cbk(x,m)][0]),40,'g')+', mezza porzione':carbTxtM(x,m)}${x.c==='semola40'?', mezza porzione':''}`]);
   if(x.k)out.push(['Secondo',ingTxt(x.ing[0])+(x.c==='semola40'?', vale come secondo':'')]);
@@ -597,7 +612,9 @@ function comps(x,m){const cb=CARBS[cbk(x,m)];const out=[];
   const vg=x.ing.filter((i,ix)=>!(x.k&&ix===0)&&i[2]==='V'&&i[1]>0).map((i,j)=>{const t=ingTxt(i);return j?t.charAt(0).toLowerCase()+t.slice(1):t});
   if(vg.length)out.push(['Verdura',vg.join(', ')]);
   return out}
-const cmpHtml=(x,m)=>`<span class="cmp">${comps(x,m).map(([a,b])=>`<em>${a}</em><span>${esc(b)}</span>`).join('')}</span>`;
+const cmpHtml=(x,m)=>`<span class="cmp">${compsX(x,m).map(([a,n,q,t])=>`<em>${a}</em><span class="cn">${esc(n)}${t?`<small>${esc(t)}</small>`:''}</span><span class="cq">${cqh(q)}</span>`).join('')}</span>`;
+const cqh=q=>{const a=String(q).split('|');return a.length>1?`<b>${esc(a[0])}</b><small>${esc(a[1])}</small>`:esc(q)};
+const l2=rows=>`<span class="cmp l2">${rows.map(([n,q,t])=>`<span class="cn">${esc(n)}${t?`<small>${esc(t)}</small>`:''}</span><span class="cq">${cqh(q)}</span>`).join('')}</span>`;
 function mealRow(w,k,big){const m=w.meals[k];const L=k[1]==='p'?'Pranzo':'Cena';const cls='row'+(big?' tr':'');
   const hd=`<button class="hd" data-drag="${k}" aria-label="Trascina ${L.toLowerCase()} di ${GIORNI[+k[0]]} per spostarlo" title="Trascina per spostare">${IC.grip}</button>`;
   if(m.free)return`<div class="${cls}" data-drop="${k}">${hd}<button class="mc" data-act="open" data-key="${k}"><span class="lab">${L}</span><span class="dn off">Pasto libero</span></button><span></span></div>`;
@@ -606,9 +623,10 @@ function mealRow(w,k,big){const m=w.meals[k];const L=k[1]==='p'?'Pranzo':'Cena';
   if(!x)return`<div class="${cls}" data-drop="${k}">${hd}<button class="mc" data-act="pick" data-key="${k}"><span class="lab">${L}</span><span class="dn">Scegli un piatto</span></button><button class="ab" data-act="roll" data-key="${k}" aria-label="Proponi un piatto" title="Proponi un piatto">${IC.roll}</button></div>`;
   const c=mcat(m);
   return`<div class="${cls}" data-drop="${k}">${hd}<button class="mc" data-act="open" data-key="${k}"><span class="lab">${L}<span class="tg" style="--c:${cv(c)}"><i></i>${c?CATS[c][0]:''}</span>${m.lock?`<span class="tg">${IC.lock}fisso</span>`:''}</span><span class="dn">${esc(dname(x,m))}</span>${cmpHtml(x,m)}</button><button class="ab" data-act="roll" data-key="${k}" aria-label="Altra proposta per ${L.toLowerCase()} di ${GIORNI[+k[0]]}" title="Altra proposta">${IC.roll}</button></div>`}
+function colRows(w,d){const[y,c,s]=w.col[d];return[Y[y],CC[c],SW[s]].map(i=>spl(i[0],i[1],'g'))}
 function colTxt(w,d){const[y,c,s]=w.col[d];return[Y[y],CC[c],SW[s]].map(i=>itemTxt(i[0],i[1],'g')).join(' · ')}
-const colRow=(w,d,big)=>`<div class="row${big?' tr':''}"><span></span><button class="mc" data-act="colopen" data-day="${d}"><span class="lab">Colazione</span><span class="${big?'dn sm':'sub'}">${esc(colTxt(w,d))}</span></button><button class="ab" data-act="rollcol" data-day="${d}" aria-label="Altra colazione per ${GIORNI[d]}" title="Altra colazione">${IC.roll}</button></div>`;
-const snackRow=(lab,fr)=>`<div class="row tr"><span></span><div class="mc"><span class="lab">${lab}</span><span class="dn sm">${esc(itemTxt('Frutta fresca',150,'g'))}</span><span class="sub">per esempio ${fr}</span></div><span></span></div>`;
+const colRow=(w,d,big)=>`<div class="row${big?' tr':''}"><span></span><button class="mc" data-act="colopen" data-day="${d}"><span class="lab">Colazione</span>${l2(colRows(w,d))}</button><button class="ab" data-act="rollcol" data-day="${d}" aria-label="Altra colazione per ${GIORNI[d]}" title="Altra colazione">${IC.roll}</button></div>`;
+const snackRow=(lab,fr)=>`<div class="row tr"><span></span><div class="mc"><span class="lab">${lab}</span>${l2([[...spl('Frutta fresca',150,'g'),'per esempio '+fr]])}</div><span></span></div>`;
 function issues(w){const t=tally(w);const out=[];const nm={legumi:'legumi',pesce:'pesce',uova:'uova',formaggio:'formaggio',veg:'alternative vegetali'};const tgt={legumi:[5,99],pesce:[3,3],uova:[2,2],formaggio:[2,2],veg:[0,2]};
   const part=t.mensa>0;
   for(const c of CORD){const[lo,hi]=tgt[c];if(t[c]<lo&&!part){const d=lo-t[c];out.push(`${d===1?'manca':'mancano'} ${d} ${d===1?'pasto':'pasti'} con ${nm[c]}`)}else if(t[c]>hi){const d=t[c]-hi;out.push(`${d} ${d===1?'pasto':'pasti'} con ${nm[c]} in più`)}}

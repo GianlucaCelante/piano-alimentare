@@ -440,7 +440,7 @@ const D=[
 ];
 // pezzi indicativi dalle porzioni standard LARN: [nome, grammi a pezzo, singolare, plurale, femminile, il pezzo sostituisce il nome]
 const PZ=[[/^carot/i,60,'carota','carote',1,1],[/^zucchin/i,80,'zucchina','zucchine',1,1],[/^pomodor(i|o)$/i,80,'pomodoro','pomodori',0,1],[/^peperon/i,200,'peperone','peperoni',0,1],[/^finocch/i,200,'finocchio','finocchi',0,1],[/^cipoll/i,130,'cipolla','cipolle',1,1],[/^patate$/i,100,'patata piccola','patate piccole',1,1],[/^frutta/i,150,'frutto','frutti',0,0],[/^yogurt (bianco|di soia)/i,125,'vasetto','vasetti',0,0],[/^mozzarell/i,100,'mozzarella piccola','mozzarelle piccole',1,1],[/^gamberoni/i,50,'gamberone','gamberoni',0,1],[/^gamberetti/i,7.5,'gamberetto','gamberetti',0,1],[/^(merluzzo|salmone|pesce fresco)/i,150,'filetto','filetti',0,0],[/^pane/i,50,'fetta','fette',1,0],[/^tonno/i,50,'scatoletta piccola','scatolette piccole',1,0],[/^burger/i,100,'burger','burger',0,0],[/lessat/i,150,'scatola piccola','scatole piccole',1,0]];
-const SIDES={legumi:[{i:['Ceci lessati',150,'G'],l:'nella pasta o a parte'},{i:['Fagioli cannellini lessati',150,'G'],l:'nella pasta o a parte'},{i:['Lenticchie lessate',150,'G'],l:'nella pasta o a parte'},{i:['Pasta di legumi',50,'C'],l:'con mezza porzione di pasta',half:true}],uova:[{i:['Uova',2,'L','pz'],l:'sode o in frittatina'}],formaggio:[{i:['Ricotta vaccina',100,'L'],l:'mantecata nella pasta'},{i:['Mozzarella',100,'L'],l:'a parte'},{i:['Formaggio fresco spalmabile',100,'L'],l:'a parte'},{i:['Parmigiano o grana',50,'L'],l:'a scaglie o grattugiato'}],pesce:[{i:['Merluzzo',150,'P'],l:'al vapore o al cartoccio'},{i:['Salmone',150,'P'],l:'al forno'},{i:['Pesce surgelato',150,'P'],l:'al cartoccio'}],veg:[{i:['Tofu',100,'L'],l:'saltato in padella'},{i:['Burger vegetale',100,'L'],l:'in padella'},{i:['Seitan',100,'L'],l:'in padella'},{i:['Tempeh',100,'L'],l:'saltato in padella'}]};
+const SIDES={legumi:[{i:['Ceci lessati',150,'G'],l:'nella pasta o a parte'},{i:['Fagioli cannellini lessati',150,'G'],l:'nella pasta o a parte'},{i:['Lenticchie lessate',150,'G'],l:'nella pasta o a parte'},{i:['Pasta di legumi',50,'C'],l:'con mezza porzione di pasta',half:true}],uova:[{i:['Uova',2,'L','pz'],l:'sode o in frittatina'}],formaggio:[{i:['Ricotta vaccina',100,'L'],l:'mantecata nella pasta'},{i:['Mozzarella',100,'L'],l:'a parte'},{i:['Formaggio fresco spalmabile',100,'L'],l:'a parte'},{i:['Parmigiano o grana',50,'L'],l:'a scaglie o grattugiato'}],pesce:[{i:['Merluzzo',150,'P'],l:'al vapore o al cartoccio'},{i:['Salmone',150,'P'],l:'al forno'},{i:['Tonno al naturale',50,'S'],l:'sgocciolato, al massimo 1 volta a settimana',cons:true},{i:['Pesce surgelato',150,'P'],l:'al cartoccio'}],veg:[{i:['Tofu',100,'L'],l:'saltato in padella'},{i:['Burger vegetale',100,'L'],l:'in padella'},{i:['Seitan',100,'L'],l:'in padella'},{i:['Tempeh',100,'L'],l:'saltato in padella'}]};
 const DEFP={legumi:['Ceci lessati',150,'G','g'],pesce:['Pesce fresco',150,'P','g'],pesceC:['Tonno al naturale',50,'S','g'],uova:['Uova',2,'L','pz'],formaggio:['Mozzarella',100,'L','g'],veg:['Tofu',100,'L','g']};
 const Y=[['Yogurt greco 0% grassi',75,'L'],['Yogurt bianco intero',125,'L'],['Yogurt di soia',125,'L'],['Kefir',100,'L'],['Latte vegetale',125,'K']];
 const CC=[['Fette biscottate',30,'K'],['Cornflakes senza zucchero',30,'K'],['Fiocchi d’avena',30,'K'],['Gallette di riso o mais',30,'K'],['Fette Wasa',30,'K'],['Pane integrale',50,'B']];
@@ -496,22 +496,28 @@ const CBOPT_OK=v=>typeof v==='string'&&!!CARBS[v]&&v!=='semola40';
 const cbk=(x,m)=>m&&m.cb&&CARBS[m.cb]&&x.c!=='semola40'?m.cb:x.c;
 const carbTxtM=(x,m)=>m&&m.cb&&cbk(x,m)===m.cb?itemTxt(CARBS[m.cb][0],CARBS[m.cb][1],'g'):carbTxt(x);
 const CBOPT=['semola','integrale','basmati','carnaroli','orzo','farro','couscous','gnocchi','patate','pane','paneInt'];
-const halfOk=(x,m)=>!x.k&&x.c!=='semola40'&&['semola','integrale'].includes(cbk(x,m));
-const isHalf=(x,m)=>!x.k&&!!m&&mcat(m)==='legumi'&&!!(sideOf(m,'legumi')||{}).half&&halfOk(x,m);
+const halfOk=(x,m)=>x.c!=='semola40'&&['semola','integrale'].includes(cbk(x,m));
+const isHalf=(x,m)=>{if(!m||x.c==='semola40')return false;const e=effE(x,m);return !!(e&&e.half&&halfOk(x,m))};
 const CBN={semola:'Pasta',integrale:'Pasta integrale',basmati:'Riso',carnaroli:'Riso',orzo:'Orzo',farro:'Farro',couscous:'Cous cous',gnocchi:'Gnocchi',patate:'Patate',pane:'Pane',paneInt:'Pane integrale'};
-const dname=(x,m)=>{if(!m||!m.cb||cbk(x,m)!==m.cb)return x.n;const r=/^(pasta integrale|pasta|riso|orzo|farro|cous cous|gnocchi|patate|pane integrale|pane)(?=\s|$)/i;return r.test(x.n)?x.n.replace(r,CBN[m.cb]):x.n};
+const dname=(x,m)=>{if(m&&x.k&&(ovE(x,m)||m.vg)){const e=ovE(x,m),ci=cbk(x,m),cb=CARBS[ci];const pn=(e?e.i[0]:x.ing[0][0]).replace(/,.*$/,'');const cn=m.cb&&ci===m.cb?cb[0]:(x.cl||cb[0]);const v=x.ing.find((i,ix)=>ix>0&&i[2]==='V'&&i[1]>0);const vn=m.vg||(v?v[0]:'');return`${cap(pn)} con ${cn.toLowerCase()}${vn?' e '+vn.toLowerCase():''}`}
+  if(!m||!m.cb||cbk(x,m)!==m.cb)return x.n;const r=/^(pasta integrale|pasta|riso|orzo|farro|cous cous|gnocchi|patate|pane integrale|pane)(?=\s|$)/i;return r.test(x.n)?x.n.replace(r,CBN[m.cb]):x.n};
 const sideOf=(m,c)=>{const a=SIDES[c];return a?a[Math.min(m.si||0,a.length-1)]:null};
-function mcat(m){if(!m||m.free||m.mensa)return null;const x=dish(m.d);if(!x)return null;if(x.k)return catOf(x.k);const o=x.open||[];return m.sc&&o.includes(m.sc)?m.sc:(o[0]||null)}
+const VEGS=['Zucchine','Broccoli','Spinaci','Bietole','Finocchi','Carote','Insalata mista','Pomodori','Peperoni','Cavolfiore','Melanzane','Cavolo nero','Fagiolini','Funghi','Radicchio','Asparagi','Zucca'];
+const ovOk=v=>{if(typeof v!=='string')return false;const q=v.split(':');return q.length===2&&!!SIDES[q[0]]&&!!SIDES[q[0]][+q[1]]};
+const ovE=(x,m)=>{if(!x.k||!m||!ovOk(m.ov)||x.c==='semola40')return null;const[c,i]=m.ov.split(':');return Object.assign({cat:c},SIDES[c][+i])};
+const effE=(x,m)=>{if(x.k)return ovE(x,m);const c=m&&m.sc&&SIDES[m.sc]?m.sc:((x.open||[])[0]||null);const sd=c?sideOf(m,c):null;return sd?Object.assign({cat:c},sd):null};
+const isCons=(x,m)=>{const e=x.k?ovE(x,m):effE(x,m);return e?!!e.cons:x.k==='pesceC'};
+function mcat(m){if(!m||m.free||m.mensa)return null;const x=dish(m.d);if(!x)return null;if(x.k){const e=ovE(x,m);return e?e.cat:catOf(x.k)}const o=x.open||[];return m.sc&&SIDES[m.sc]?m.sc:(o[0]||null)}
 const catTags=x=>x.k?`<span class="tg" style="--c:${cv(catOf(x.k))}"><i></i>${CATS[catOf(x.k)][0]}${x.k==='pesceC'?' conservato':''}</span>`:(x.open||[]).map(c=>`<span class="tg" style="--c:${cv(c)}"><i></i>${CATS[c][0]}</span>`).join('');
 const where=k=>`${GIORNI[+k[0]]}, ${k[1]==='p'?'pranzo':'cena'}`;
 const whereS=k=>`${GIORNI[+k[0]].toLowerCase()} a ${k[1]==='p'?'pranzo':'cena'}`;
 
 /* ---------- frequenze del piano e generatore ---------- */
 function tally(w,skip){const t={legumi:0,pesce:0,uova:0,formaggio:0,veg:0,cons:0,gnocchi:0,patate:0,free:0,mensa:0,pasta:0};
-  KEYS.forEach(k=>{if(k===skip)return;const m=w.meals[k];if(m.free){t.free++;return}if(m.mensa){t.mensa++;return}const x=dish(m.d);if(!x)return;const c=mcat(m);if(c)t[c]++;if(x.k==='pesceC')t.cons++;const kc=cbk(x,m);if(kc==='gnocchi')t.gnocchi++;if(kc==='patate')t.patate++;if(CARBS[kc][3]==='pasta')t.pasta++});return t}
+  KEYS.forEach(k=>{if(k===skip)return;const m=w.meals[k];if(m.free){t.free++;return}if(m.mensa){t.mensa++;return}const x=dish(m.d);if(!x)return;const c=mcat(m);if(c)t[c]++;if(isCons(x,m))t.cons++;const kc=cbk(x,m);if(kc==='gnocchi')t.gnocchi++;if(kc==='patate')t.patate++;if(CARBS[kc][3]==='pasta')t.pasta++});return t}
 function mostNeeded(w,skip,allowed=CORD){const t=tally(w,skip);const def={legumi:5-t.legumi,pesce:3-t.pesce,uova:2-t.uova,formaggio:2-t.formaggio,veg:t.veg<2?-.5:-9};let best=allowed[0],bv=-1e9;for(const c of allowed){const v=def[c]??-9;if(v>bv){bv=v;best=c}}if(bv<=0&&allowed.includes('legumi'))return'legumi';return best}
 const prevIds=s=>{const p=ST.weeks[addDays(s,-7)];return new Set(p?KEYS.map(k=>p.meals[k].d).filter(Boolean):[])};
-const sidePick=(x,cat)=>{const ok=SIDES[cat].map((sd,i)=>i).filter(i=>!SIDES[cat][i].half||['semola','integrale'].includes(x.c));return ok[rnd(ok.length)]};
+const sidePick=(x,cat)=>{const ok=SIDES[cat].map((sd,i)=>i).filter(i=>!SIDES[cat][i].cons&&(!SIDES[cat][i].half||['semola','integrale'].includes(x.c)));return ok[rnd(ok.length)]};
 function pickInto(w,k,cat,prev,excl){
   const t=tally(w,k);const used=new Set(KEYS.filter(j=>j!==k&&!w.meals[j].free).map(j=>w.meals[j].d));
   const om=w.meals[k[0]+(k[1]==='p'?'c':'p')];const ox=om&&!om.free?dish(om.d):null;const ofam=ox?CARBS[ox.c][3]:null;
@@ -555,7 +561,7 @@ function cleanShop(sh){const o={span:sh&&sh.span===2?2:1,checked:{},extra:[]};if
   if(sh.checked&&typeof sh.checked==='object')for(const k in sh.checked)if(sh.checked[k]===true)o.checked[String(k).slice(0,120)]=true;
   if(Array.isArray(sh.extra))o.extra=sh.extra.slice(0,100).map(x=>({t:String(x&&x.t||'').slice(0,120),done:!!(x&&x.done)})).filter(x=>x.t);return o}
 function cleanWeek(v,id){if(!v||typeof v!=='object')return null;const w={start:id,meals:{},colv:3,col:[],shop:null,ts:+v.ts||0,by:String(v.by||'').slice(0,20)};const M=v.meals&&typeof v.meals==='object'?v.meals:{};
-  KEYS.forEach(k=>{const m=M[k]&&typeof M[k]==='object'?M[k]:{};const d=typeof m.d==='string'&&m.d!=='GEN'?m.d.slice(0,60):null;w.meals[k]={d,sc:CATS[m.sc]?m.sc:(PTC[m.pt]||null),si:ci(m.si,4),lock:!!m.lock,free:!!m.free,mensa:k[1]==='p'&&!!m.mensa,...(CBOPT_OK(m.cb)?{cb:m.cb}:{})}});
+  KEYS.forEach(k=>{const m=M[k]&&typeof M[k]==='object'?M[k]:{};const d=typeof m.d==='string'&&m.d!=='GEN'?m.d.slice(0,60):null;w.meals[k]={d,sc:CATS[m.sc]?m.sc:(PTC[m.pt]||null),si:ci(m.si,4),lock:!!m.lock,free:!!m.free,mensa:k[1]==='p'&&!!m.mensa,...(CBOPT_OK(m.cb)?{cb:m.cb}:{}),...(ovOk(m.ov)?{ov:m.ov}:{}),...(VEGS.includes(m.vg)?{vg:m.vg}:{})}});
   if(Array.isArray(v.col)&&v.col.length===7&&v.col.every(Array.isArray))w.col=v.col.map((c,d)=>{const x=[ci(c[0],Y.length),ci(c[1],CC.length),ci(c[2],SW.length)];return v.colv===3||colOk(x)?x:COLL[d].slice()});
   else w.col=genCol();
   w.shop=cleanShop(v.shop&&typeof v.shop==='object'?v.shop:{span:1,checked:v.checked,extra:v.extra});
@@ -600,19 +606,13 @@ function spl(n,q,u){if(!(q>0))return[n,u||'q.b.'];if(u==='pz')return[cap(n),Stri
 function compsX(x,m){const ci=cbk(x,m),cb=CARBS[ci],out=[];const half=isHalf(x,m)||x.c==='semola40';
   const cn=m&&m.cb&&ci===m.cb?cb[0]:(x.cl||cb[0]);const[n1,q1]=spl(cn,isHalf(x,m)?40:cb[1],'g');
   out.push(['Primo',n1,q1,half?'mezza porzione':'']);
-  if(x.k){const[n,q]=spl(x.ing[0][0],x.ing[0][1],x.ing[0][3]);out.push(['Secondo',n,q,x.c==='semola40'?'vale come secondo':''])}
+  if(x.k){const e=ovE(x,m);if(e){const[n,q]=spl(e.i[0],e.i[1],e.i[3]);out.push(['Secondo',n,q,e.l])}else{const[n,q]=spl(x.ing[0][0],x.ing[0][1],x.ing[0][3]);out.push(['Secondo',n,q,x.c==='semola40'?'vale come secondo':''])}}
   else if(m){const sd=sideOf(m,mcat(m));if(sd){const[n,q]=spl(sd.i[0],sd.i[1],sd.i[3]);out.push(['Secondo',n,q,sd.l])}}
   else out.push(['Secondo','a scelta tra '+x.open.map(c=>CATS[c][0].toLowerCase()).join(', '),'',''])
-  x.ing.filter((i,ix)=>!(x.k&&ix===0)&&i[2]==='V'&&i[1]>0).forEach((i,j)=>{const[n,q]=spl(i[0],i[1],i[3]);out.push([j?'':'Verdura',n,q,''])});
+  if(m&&m.vg){const[n,q]=spl(m.vg,200,'g');out.push(['Verdura',n,q,''])}
+  else x.ing.filter((i,ix)=>!(x.k&&ix===0)&&i[2]==='V'&&i[1]>0).forEach((i,j)=>{const[n,q]=spl(i[0],i[1],i[3]);out.push([j?'':'Verdura',n,q,''])});
   return out}
-function comps(x,m){const cb=CARBS[cbk(x,m)];const out=[];
-  out.push([['pane','patate'].includes(cb[3])?'Carboidrato':'Primo',`${isHalf(x,m)?itemTxt(m.cb&&cbk(x,m)===m.cb?CARBS[m.cb][0]:(x.cl||CARBS[cbk(x,m)][0]),40,'g')+', mezza porzione':carbTxtM(x,m)}${x.c==='semola40'?', mezza porzione':''}`]);
-  if(x.k)out.push(['Secondo',ingTxt(x.ing[0])+(x.c==='semola40'?', vale come secondo':'')]);
-  else if(m){const sd=sideOf(m,mcat(m));if(sd)out.push(['Secondo',`${ingTxt(sd.i)}, ${sd.l}`])}
-  else out.push(['Secondo','a scelta tra '+x.open.map(c=>CATS[c][0].toLowerCase()).join(', ')]);
-  const vg=x.ing.filter((i,ix)=>!(x.k&&ix===0)&&i[2]==='V'&&i[1]>0).map((i,j)=>{const t=ingTxt(i);return j?t.charAt(0).toLowerCase()+t.slice(1):t});
-  if(vg.length)out.push(['Verdura',vg.join(', ')]);
-  return out}
+function comps(x,m){return compsX(x,m).map(([a,n,q,t])=>{let v=n;if(q){const z=q.split('|');v+=z.length>1?', '+z[0]+' ('+z[1]+')':(/^\d/.test(n)?' ('+q+')':' '+q)}return[a,v+(t?', '+t:'')]})}
 const cmpHtml=(x,m)=>`<span class="cmp">${compsX(x,m).map(([a,n,q,t])=>`<em>${a}</em><span class="cn">${esc(n)}${t?`<small>${esc(t)}</small>`:''}</span><span class="cq">${cqh(q)}</span>`).join('')}</span>`;
 const cqh=q=>{const a=String(q).split('|');return a.length>1?`<b>${esc(a[0])}</b><small>${esc(a[1])}</small>`:esc(q)};
 const l2=rows=>`<span class="cmp l2">${rows.map(([n,q,t])=>`<span class="cn">${esc(n)}${t?`<small>${esc(t)}</small>`:''}</span><span class="cq">${cqh(q)}</span>`).join('')}</span>`;
@@ -673,9 +673,11 @@ function openMeal(k){const w=cur();if(!w)return;const m=w.meals[k];
   if(m.free){sheet(`<h2>Pasto libero</h2><p class="mut">${where(k)}</p><div class="acts3"><button data-act="free" data-key="${k}">${IC.out}Torna a pianificarlo</button><button data-act="mvopen">${IC.swap}Sposta</button></div>${moveHtml(k)}`);return}
   if(m.mensa){sheet(`<h2>Pranzo in mensa</h2><p class="mut">${GIORNI[+k[0]]}: non entra nella spesa.</p><div class="acts3"><button data-act="mensa" data-key="${k}">${IC.out}Cucino a casa</button></div>`);return}
   const x=dish(m.d);if(!x){openPicker(k);return}
-  let side='';if(!x.k){const sc=mcat(m);side=`<div class="fld"><label for="sdsel">Secondo</label><select id="sdsel" data-key="${k}">${x.open.flatMap(cc=>SIDES[cc].map((sd,i)=>sd.half&&!halfOk(x,m)?'':`<option value="${cc}:${i}"${cc===sc&&i===Math.min(m.si||0,SIDES[cc].length-1)?' selected':''}>${esc(ingTxt(sd.i))}, ${esc(sd.l)}</option>`)).join('')}</select></div>`}
-  let prim='';if(!x.k&&x.c!=='semola40'){const w2=cur(),t2=tally(w2,k);prim=`<div class="fld"><label for="cbsel">Primo</label><select id="cbsel" data-key="${k}"><option value="">${esc(carbTxt(x))}, come da piatto</option>${CBOPT.map(c=>{const dis=(c==='gnocchi'&&t2.gnocchi>=1||c==='patate'&&t2.patate>=1)&&m.cb!==c;return`<option value="${c}"${m.cb===c?' selected':''}${dis?' disabled':''}>${esc(itemTxt(CARBS[c][0],CARBS[c][1],'g'))}${dis?' (già usato questa settimana)':''}</option>`}).join('')}</select></div>`}
-  sheet(`<h2>${esc(dname(x,m))}</h2><p class="mut">${where(k)}</p>${prim}${side}${ingItems(x,m)}
+  const w2=cur(),t2=tally(w2,k);const cur2=x.k?(m.ov||''):(mcat(m)+':'+Math.min(m.si||0,SIDES[mcat(m)].length-1));
+  let side='';if(x.c!=='semola40'){side=`<div class="fld"><label for="sdsel">Secondo</label><select id="sdsel" data-key="${k}">${x.k?`<option value="">${esc(ingTxt(x.ing[0]))}, come da piatto</option>`:''}${Object.keys(SIDES).map(cc=>`<optgroup label="${esc(CATS[cc][0])}">${SIDES[cc].map((sd,i)=>{const v=cc+':'+i,dis=(sd.half&&!halfOk(x,m))||(sd.cons&&t2.cons>=1&&cur2!==v);return`<option value="${v}"${cur2===v?' selected':''}${dis?' disabled':''}>${esc(ingTxt(sd.i))}, ${esc(sd.l)}${sd.cons&&t2.cons>=1&&cur2!==v?' (già usato questa settimana)':''}</option>`}).join('')}</optgroup>`).join('')}</select></div>`}
+  let prim='';if(x.c!=='semola40'){prim=`<div class="fld"><label for="cbsel">Primo</label><select id="cbsel" data-key="${k}"><option value="">${esc(carbTxt(x))}, come da piatto</option>${CBOPT.map(c=>{const dis=(c==='gnocchi'&&t2.gnocchi>=1||c==='patate'&&t2.patate>=1)&&m.cb!==c;return`<option value="${c}"${m.cb===c?' selected':''}${dis?' disabled':''}>${esc(itemTxt(CARBS[c][0],CARBS[c][1],'g'))}${dis?' (già usato questa settimana)':''}</option>`}).join('')}</select></div>`}
+  const vgs=`<div class="fld"><label for="vgsel">Verdura</label><select id="vgsel" data-key="${k}"><option value="">Come da piatto</option>${VEGS.map(v=>`<option value="${v}"${m.vg===v?' selected':''}>${esc(itemTxt(v,200,'g'))}</option>`).join('')}</select></div>`;
+  sheet(`<h2>${esc(dname(x,m))}</h2><p class="mut">${where(k)}</p>${prim}${side}${vgs}${ingItems(x,m)}
   <div class="acts3"><button data-act="roll" data-key="${k}">${IC.roll}Altra proposta</button><button data-act="pick" data-key="${k}">${IC.list}Sostituisci</button><button data-act="mvopen">${IC.swap}Sposta</button><button data-act="lock" data-key="${k}" title="Un piatto fisso resta quando generi un nuovo menù">${IC.lock}${m.lock?'Sblocca':'Tieni fisso'}</button><button data-act="free" data-key="${k}">${IC.out}Pasto libero</button>${k[1]==='p'?`<button data-act="mensa" data-key="${k}">${IC.out}In mensa</button>`:''}</div>${moveHtml(k)}`)}
 function openCol(d){const w=cur();if(!w)return;const c=w.col[d];
   const sel=(id,arr,v,t)=>`<div class="fld"><label for="${id}">${t}</label><select id="${id}" data-day="${d}">${arr.map((a,i)=>`<option value="${i}"${i===v?' selected':''}>${esc(itemTxt(a[0],a[1],'g'))}</option>`).join('')}</select></div>`;
@@ -714,7 +716,7 @@ function tripItems(s,span){const P=ST.set.persone;const main=new Map(),fresh=new
     for(let d=0;d<7;d++){
       const add=(n,q,r,u,why)=>{const dp=dep(n,r);const tg=wi===1&&perish(n,dp)?fresh:main;let it=tg.get(n);if(!it){it={n,q:0,u:'g',dep:dp,note:'',why:new Set()};tg.set(n,it)}if(q>0){it.q+=q*P;it.u=u||'g'}else if(!it.note)it.note=u||'q.b.';it.why.add(why)};
       const[y,c,sw]=w.col[d];const cw='§c:'+GS[d]+(wi?' (sett. 2)':'');add(Y[y][0],Y[y][1],Y[y][2],'g',cw);add(CC[c][0],CC[c][1],CC[c][2],'g',cw);add(SW[sw][0],SW[sw][1],SW[sw][2],'g',cw);add('Frutta di stagione',300,'O','g','§gli spuntini');
-      for(const ml of['p','c']){const m=w.meals[d+ml];if(m.free)continue;const x=dish(m.d);if(!x)continue;const cb=CARBS[cbk(x,m)];add(m.cb&&cbk(x,m)===m.cb?cb[0]:(x.cl||cb[0]),isHalf(x,m)?40:cb[1],cb[2],'g',dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')');x.ing.forEach(i=>add(i[0],i[1],i[2],i[3],dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')'));if(!x.k){const sd=sideOf(m,mcat(m));if(sd)add(sd.i[0],sd.i[1],sd.i[2],sd.i[3],dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')')}add('Olio EVO',15,'D','g','§pranzi e cene')}}});
+      for(const ml of['p','c']){const m=w.meals[d+ml];if(m.free)continue;const x=dish(m.d);if(!x)continue;const cb=CARBS[cbk(x,m)];add(m.cb&&cbk(x,m)===m.cb?cb[0]:(x.cl||cb[0]),isHalf(x,m)?40:cb[1],cb[2],'g',dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')');{const dn=dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')',oe=ovE(x,m);x.ing.forEach((i,ix)=>{if(x.k&&ix===0&&oe)return;if(m.vg&&i[2]==='V'&&i[1]>0)return;add(i[0],i[1],i[2],i[3],dn)});if(oe)add(oe.i[0],oe.i[1],oe.i[2],oe.i[3],dn);if(m.vg)add(m.vg,200,'V','g',dn)}if(!x.k){const sd=sideOf(m,mcat(m));if(sd)add(sd.i[0],sd.i[1],sd.i[2],sd.i[3],dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')')}add('Olio EVO',15,'D','g','§pranzi e cene')}}});
   const fin=map=>[...map.values()].map(it=>{const cl=[...it.why].filter(n=>n.startsWith('§c:')).map(n=>n.slice(3)),sp=[...it.why].filter(n=>n[0]==='§'&&!n.startsWith('§c:')).map(n=>n.slice(1)),ds=[...it.why].filter(n=>n[0]!=='§');const parts=[];if(cl.length)parts.push('colazione '+cl.join(', '));parts.push(...sp);
     if(ds.length&&ds.length<=6)parts.push(...ds);else if(ds.length)parts.push(`${ds.length} piatti`);it.sub='per '+parts.join(' · ');
     return it});
@@ -835,8 +837,9 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fnew
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='phin'){const f=[...t.files];t.value='';addPhotos(f);return}
   if(t.id==='colY'||t.id==='colC'||t.id==='colS'){const w=cur(),d=+t.dataset.day;if(!w)return;pushUndo(w);w.col[d][t.id==='colY'?0:t.id==='colC'?1:2]=+t.value;commit(w);openCol(d)}
-  else if(t.id==='cbsel'){const k=t.dataset.key,w=cur();if(!w)return;pushUndo(w);if(t.value)w.meals[k].cb=t.value;else delete w.meals[k].cb;{const mm=w.meals[k],xx=dish(mm.d);if(xx&&mcat(mm)==='legumi'&&(sideOf(mm,'legumi')||{}).half&&!halfOk(xx,mm))mm.si=0}commit(w);openMeal(k)}
-  else if(t.id==='sdsel'){const k=t.dataset.key;const w=cur();if(!w)return;const[cc,i]=t.value.split(':');if(!CATS[cc])return;pushUndo(w);w.meals[k].sc=cc;w.meals[k].si=+i||0;commit(w);openMeal(k)}
+  else if(t.id==='cbsel'){const k=t.dataset.key,w=cur();if(!w)return;pushUndo(w);const mm=w.meals[k];if(t.value)mm.cb=t.value;else delete mm.cb;{const xx=dish(mm.d),e=xx&&effE(xx,mm);if(xx&&e&&e.half&&!halfOk(xx,mm)){if(xx.k)delete mm.ov;else mm.si=0}}commit(w);openMeal(k)}
+  else if(t.id==='vgsel'){const k=t.dataset.key,w=cur();if(!w)return;pushUndo(w);if(t.value&&VEGS.includes(t.value))w.meals[k].vg=t.value;else delete w.meals[k].vg;commit(w);openMeal(k)}
+  else if(t.id==='sdsel'){const k=t.dataset.key,w=cur();if(!w)return;const mm=w.meals[k],xx=dish(mm.d);if(!xx)return;pushUndo(w);if(xx.k){if(t.value&&ovOk(t.value))mm.ov=t.value;else delete mm.ov}else{const[cc,i]=t.value.split(':');if(!SIDES[cc])return;mm.sc=cc;mm.si=+i||0}commit(w);openMeal(k)}
   else if(t.id==='fk'){const p=DEFP[t.value];$('#fpi').value=p[0];$('#fpq').value=p[1];$('#fpql').textContent=p[3]==='pz'?'Quantità (numero di uova)':'Quantità (g)'}});
 document.addEventListener('input',e=>{if(e.target.id==='pq')renderPick();else if(e.target.id==='rq'){S.rq=e.target.value;renderRecipes()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});

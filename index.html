@@ -444,6 +444,7 @@ const COLL=[[2,0,0],[0,1,2],[1,1,1],[0,2,0],[2,0,0],[1,1,1],[0,2,1]];
 const COLU=COLL.filter((c,i)=>COLL.findIndex(e=>e+''===c+'')===i);
 const colOk=c=>COLU.some(e=>e+''===c+'');
 const FR=['arance, kiwi, mele, pere','arance, kiwi, mele, pompelmi','arance, kiwi, mele, pere','fragole, kiwi, mele, arance','fragole, ciliegie, nespole, mele','albicocche, ciliegie, pesche, fragole','pesche, albicocche, melone, prugne','pesche, fichi, melone, prugne','uva, fichi, pere, mele','uva, cachi, mele, melagrana','cachi, mandarini, mele, pere','mandarini, arance, mele, kiwi'];
+const GS=['lun','mar','mer','gio','ven','sab','dom'];
 const GIORNI=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
 const GG=['lun','mar','mer','gio','ven','sab','dom'];
 const INI=['L','M','M','G','V','S','D'];
@@ -689,10 +690,11 @@ function tripItems(s,span){const P=ST.set.persone;const main=new Map(),fresh=new
   weeks.forEach((ws,wi)=>{const w=ST.weeks[ws];if(!w)return;
     for(let d=0;d<7;d++){
       const add=(n,q,r,u,why)=>{const dp=dep(n,r);const tg=wi===1&&perish(n,dp)?fresh:main;let it=tg.get(n);if(!it){it={n,q:0,u:'g',dep:dp,note:'',why:new Set()};tg.set(n,it)}if(q>0){it.q+=q*P;it.u=u||'g'}else if(!it.note)it.note=u||'q.b.';it.why.add(why)};
-      const[y,c,sw]=w.col[d];add(Y[y][0],Y[y][1],Y[y][2],'g','§le colazioni');add(CC[c][0],CC[c][1],CC[c][2],'g','§le colazioni');add(SW[sw][0],SW[sw][1],SW[sw][2],'g','§le colazioni');add('Frutta di stagione',300,'O','g','§gli spuntini');
-      for(const ml of['p','c']){const m=w.meals[d+ml];if(m.free)continue;const x=dish(m.d);if(!x)continue;const cb=CARBS[cbk(x,m)];add(m.cb&&cbk(x,m)===m.cb?cb[0]:(x.cl||cb[0]),isHalf(x,m)?40:cb[1],cb[2],'g',dname(x,m));x.ing.forEach(i=>add(i[0],i[1],i[2],i[3],dname(x,m)));if(!x.k){const sd=sideOf(m,mcat(m));if(sd)add(sd.i[0],sd.i[1],sd.i[2],sd.i[3],dname(x,m))}add('Olio EVO',15,'D','g','§pranzi e cene')}}});
-  const fin=map=>[...map.values()].map(it=>{const sp=[...it.why].filter(n=>n[0]==='§').map(n=>n.slice(1)),ds=[...it.why].filter(n=>n[0]!=='§');const parts=[...sp];
-    if(ds.length===1||ds.length===2)parts.push(...ds);else if(ds.length)parts.push(`${ds.length} piatti`);it.sub='per '+parts.join(', ');return it});
+      const[y,c,sw]=w.col[d];const cw='§c:'+GS[d]+(wi?' (sett. 2)':'');add(Y[y][0],Y[y][1],Y[y][2],'g',cw);add(CC[c][0],CC[c][1],CC[c][2],'g',cw);add(SW[sw][0],SW[sw][1],SW[sw][2],'g',cw);add('Frutta di stagione',300,'O','g','§gli spuntini');
+      for(const ml of['p','c']){const m=w.meals[d+ml];if(m.free)continue;const x=dish(m.d);if(!x)continue;const cb=CARBS[cbk(x,m)];add(m.cb&&cbk(x,m)===m.cb?cb[0]:(x.cl||cb[0]),isHalf(x,m)?40:cb[1],cb[2],'g',dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')');x.ing.forEach(i=>add(i[0],i[1],i[2],i[3],dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')'));if(!x.k){const sd=sideOf(m,mcat(m));if(sd)add(sd.i[0],sd.i[1],sd.i[2],sd.i[3],dname(x,m)+' ('+GS[d]+(ml==='p'?' pranzo':' cena')+(wi?', sett. 2':'')+')')}add('Olio EVO',15,'D','g','§pranzi e cene')}}});
+  const fin=map=>[...map.values()].map(it=>{const cl=[...it.why].filter(n=>n.startsWith('§c:')).map(n=>n.slice(3)),sp=[...it.why].filter(n=>n[0]==='§'&&!n.startsWith('§c:')).map(n=>n.slice(1)),ds=[...it.why].filter(n=>n[0]!=='§');const parts=[];if(cl.length)parts.push('colazione '+cl.join(', '));parts.push(...sp);
+    if(ds.length&&ds.length<=6)parts.push(...ds);else if(ds.length)parts.push(`${ds.length} piatti`);it.sub='per '+parts.join(' · ');
+    return it});
   return{main:fin(main),fresh:fin(fresh)}}
 const qtxt=it=>it.q>0?fq(it.q,it.u):(it.note||'q.b.');
 const qhtml=it=>{const pc=it.q>0?pieces(it.n,it.q,it.u):'';return pc?`<b>${esc(pc)}</b><small>${esc(fq(it.q,it.u))}</small>`:esc(qtxt(it))};

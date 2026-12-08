@@ -201,14 +201,15 @@ textarea{resize:vertical;line-height:1.45}
 .chip{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;padding-bottom:56px}
-.rc{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
-.rc:hover{border-color:var(--mut)}
-.rc b{font-size:16px;line-height:1.3}
+#rgrid{display:flex;flex-direction:column;padding-bottom:56px;border-top:1px solid var(--line)}
+.rc{border:0;border-bottom:1px solid var(--line);padding:12px 2px;background:none;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px}
+.rc:hover{background:rgba(0,0,0,.025)}
+.rc i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--mut));flex:none}
+.rc b{display:block;font-size:16px;line-height:1.3;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
 </style>
 <section id="v-ricette" hidden><div class="wrap">
-  <div class="rhead"><div><h2>Ricette</h2><p class="mut" id="rcount" style="margin:4px 0 0"></p></div><button class="btn r" data-act="newrec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova ricetta</button></div>
+  <div class="rhead"><h2>Ricette</h2><button class="btn r" data-act="newrec"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova ricetta</button></div>
   <div class="rtools"><input id="rq" type="search" placeholder="Cerca per nome o ingrediente" autocomplete="off" aria-label="Cerca ricette"></div>
   <div class="chips" id="rchips"></div>
   <div class="rgrid" id="rgrid"></div>
@@ -694,12 +695,11 @@ function shopText(){const s=tripStart(S.week);const w=ST.weeks[s];if(!w)return''
 async function copyList(){const txt=shopText();if(!txt)return;try{await navigator.clipboard.writeText(txt);toast('Lista copiata: incollala dove vuoi')}catch(e){sheet(`<h2>Copia la lista</h2><p class="mut">Tieni premuto sul testo per selezionarlo e copiarlo.</p><textarea rows="14" readonly style="margin-top:12px">${esc(txt)}</textarea>`)}}
 
 /* ---------- ricette ---------- */
+const rcat=x=>x.k?catOf(x.k):(x.open&&x.open[0])||null;
 function renderRecipes(){const q=S.rq.trim().toLowerCase();const xs=allD();const f=S.rf;
-  $('#rchips').innerHTML=[['all','Tutte',null],...CORD.map(c=>[c,CATS[c][0],c]),['R','Dal ricettario',null],['M','Le mie',null]].map(([v,l,c])=>`<button class="chip" data-act="rf" data-id="${v}" aria-pressed="${f===v}"${c?` style="--c:${cv(c)}"`:''}>${c?'<i></i>':''}${l}</button>`).join('');
-  const nR=xs.filter(x=>x.src==='R').length,nP=xs.filter(x=>x.src==='P').length,nX=xs.filter(x=>x.src==='X').length,nM=xs.filter(x=>x.src==='M').length;
-  $('#rcount').textContent=`${xs.length} piatti: ${nR} dal tuo ricettario, ${nP} abbinamenti dello schema, ${nX} idee in linea con il piano${nM?`, ${nM} tue`:''}.`;
-  const list=xs.filter(x=>f==='all'?true:(f==='R'||f==='M')?x.src===f:x.k?catOf(x.k)===f:(x.open||[]).includes(f)).filter(x=>!q||hay(x).includes(q));
-  $('#rgrid').innerHTML=list.length?list.map(x=>`<button class="rc" data-act="rec" data-id="${esc(x.id)}"><b>${esc(x.n)}</b><span class="sub">${esc(carbTxt(x))}${x.k?' · '+esc(ingTxt(x.ing[0])):', più un secondo'}</span><span class="tags">${catTags(x)}<span class="tg">${SRC[x.src][1]}</span></span></button>`).join(''):(f==='M'&&!q?'<p class="mut">Non hai ancora aggiunto ricette. Con Nuova ricetta inserisci un piatto: il menù lo userà con le porzioni del piano.</p>':'<p class="mut">Nessun piatto trovato.</p>')}
+  $('#rchips').innerHTML=[['all','Tutte',null],...CORD.map(c=>[c,CATS[c][0],c]),...(xs.some(x=>x.src==='M')?[['M','Le mie',null]]:[])].map(([v,l,c])=>`<button class="chip" data-act="rf" data-id="${v}" aria-pressed="${f===v}"${c?` style="--c:${cv(c)}"`:''}>${c?'<i></i>':''}${l}</button>`).join('');
+  const list=xs.filter(x=>f==='all'?true:f==='M'?x.src===f:x.k?catOf(x.k)===f:(x.open||[]).includes(f)).filter(x=>!q||hay(x).includes(q));
+  $('#rgrid').innerHTML=list.length?list.map(x=>`<button class="rc" data-act="rec" data-id="${esc(x.id)}" style="--c:${cv(rcat(x))}"><i></i><span><b>${esc(x.n)}</b><span class="sub">${esc(carbTxt(x))}${x.k?' · '+esc(ingTxt(x.ing[0])):', più un secondo'}</span></span></button>`).join(''):(f==='M'&&!q?'<p class="mut">Non hai ancora aggiunto ricette. Con Nuova ricetta inserisci un piatto: il menù lo userà con le porzioni del piano.</p>':'<p class="mut">Nessun piatto trovato.</p>')}
 
 /* ---------- render ---------- */
 function renderAll(){renderHead();
